@@ -20,7 +20,7 @@
 #include <OpenWave/application-data.h>
 #include <QSettings>
 #include "GalleryTrash.h"
-#include "../../userspace/openrc/qa/GalleryHarness.h"
+#include "../../userspace/qa/GalleryHarness.h"
 #endif
 
 int main(int argc, char *argv[])
