@@ -20,7 +20,6 @@
 #include <OpenWave/application-data.h>
 #include <QSettings>
 #include "GalleryTrash.h"
-#include "../../userspace/qa/GalleryHarness.h"
 #endif
 
 int main(int argc, char *argv[])
@@ -138,9 +137,6 @@ int main(int argc, char *argv[])
     engine.setInitialProperties(properties);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("OceanPhotos", "Main");
-#ifdef OPENWAVE_PHOTOS_SYSTEM_FONTS
-    installGalleryHarness(&app, &engine, &library);
-#endif
     if (parser.isSet("capture")) QTimer::singleShot(1800, &app, [&] {
         auto *window = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         const bool saved = window && window->grabWindow().save(parser.value("capture"));
