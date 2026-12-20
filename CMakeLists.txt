@@ -14,7 +14,7 @@ endif()
 qt_add_qml_module(appOceanPhotos
     URI OceanPhotos VERSION 1.0
     QML_FILES Main.qml GalleryGlyph.qml GlyphButton.qml PillButton.qml PhotoTile.qml PhotoPager.qml CrossfadeTitle.qml
-        TileGrid.qml PhotoViewer.qml AlbumPicker.qml AlbumPrompt.qml Moments.qml
+        TileGrid.qml PhotoViewer.qml AlbumPicker.qml AlbumPrompt.qml Moments.qml AppCover.qml
     RESOURCES assets/icon.svg)
 if(NOT CMAKE_CROSSCOMPILING)
 set(font_files)

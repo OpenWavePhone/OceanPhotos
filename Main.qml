@@ -75,7 +75,9 @@ WRApplicationWindow {
     visible: true; title: qsTr("Gallery"); color: "#454e53"
     font.family: Fonts.family
     flags: Qt.Window | Qt.FramelessWindowHint
+    Loader { id: coverLoader }
     Component.onCompleted: {
+        coverLoader.setSource("AppCover.qml", {"app": root})
         if (library.error.length) showToast(library.error)
         if (initialView === "viewer" && library.photos.length > 0) openPhoto(0)
     }
