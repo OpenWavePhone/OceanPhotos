@@ -318,7 +318,21 @@ WRApplicationWindow {
             id: status
             visible: root.showStatusBar; height: root.showStatusBar || root.portalClient ? 70 : 0; width: parent.width; z: 20
             Rectangle { x: 22; y: 23; width: 48; height: 25; radius: 2; color: "white" }
-            Text { x: 94; y: 10; text: Qt.formatTime(new Date(), "h:mm AP"); color: "white"; font.pixelSize: 36 }
+            Text {
+                id: previewClock
+                objectName: "previewClock"
+                x: 94; y: 10; color: "white"; font.pixelSize: 36
+                Timer {
+                    running: status.visible
+                    triggeredOnStart: true
+                    repeat: true
+                    onTriggered: {
+                        const now = new Date()
+                        previewClock.text = Qt.formatTime(now, "h:mm AP")
+                        interval = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds())
+                    }
+                }
+            }
         }
 
         Item {
