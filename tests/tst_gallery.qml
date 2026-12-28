@@ -87,6 +87,17 @@ Item {
             }
             touch.release(0, pager, x + dx, y + dy).commit()
         }
+        function test_previewClockRefreshesWhenShown() {
+            const clock = findChild(gallery, "previewClock")
+            verify(clock)
+            gallery.showStatusBar = true
+            tryVerify(() => clock.text === Qt.formatTime(new Date(), "h:mm AP"))
+            gallery.showStatusBar = false
+            clock.text = "stale"
+            gallery.showStatusBar = true
+            tryVerify(() => clock.text === Qt.formatTime(new Date(), "h:mm AP"))
+            gallery.showStatusBar = false
+        }
         function test_touchSwipesBothWaysAndResetsBetweenGestures() {
             gallery.openPhoto(0)
             const pager = findChild(gallery, "galleryPhotoPager")
