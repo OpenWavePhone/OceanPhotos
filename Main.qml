@@ -44,7 +44,10 @@ WRApplicationWindow {
     property string undoToken: ""
     property var pendingTrash: []
     readonly property var photo: library.photos[selectedIndex] || ({})
-    readonly property real uiScale: Math.min(1, width / 686, height / 1220)
+    // As wide as the upright screen, whichever way the phone is held and even while the keyboard takes room from the height.
+    readonly property real shortSide: width > height
+        ? width * Math.min(Screen.width, Screen.height) / Math.max(1, Screen.width, Screen.height) : width
+    readonly property real uiScale: Math.min(1, shortSide / 686)
     readonly property bool hasLibrary: library.libraryAvailable === true
     readonly property var visiblePhotos: {
         const query = searching ? search.text.toLowerCase() : ""
