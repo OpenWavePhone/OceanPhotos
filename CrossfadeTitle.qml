@@ -1,4 +1,5 @@
 import QtQuick
+import OpenWave.Controls 1.0
 
 Item {
     id: root
@@ -40,5 +41,5 @@ Item {
         opacity: root.progress
         Accessible.ignored: true
     }
-    NumberAnimation { id: fade; target: root; property: "progress"; to: 1; duration: 220; easing.type: Easing.InOutQuad }
+    WRFade { id: fade; target: root; property: "progress"; to: 1 }
 }

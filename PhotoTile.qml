@@ -2,6 +2,7 @@ import QtQuick
 import OpenWave.Theme 1.0
 import QtQuick.Controls
 import QtQuick.Effects
+import OpenWave.Controls 1.0
 
 AbstractButton {
     id: tile
@@ -12,7 +13,6 @@ AbstractButton {
     property real radius: 12
     property int decodeSize: 480
     property bool reducedMotion: false
-    readonly property int popDuration: reducedMotion ? 0 : 160
     Accessible.name: selected ? qsTr("%1, selected").arg(label) : label
     Accessible.role: Accessible.Button
     background: null
@@ -23,15 +23,15 @@ AbstractButton {
             color: "transparent"
             border.width: 5; border.color: Theme.selectionColor
             opacity: tile.selected ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: tile.popDuration } }
+            Behavior on opacity { WRFade { reduceMotion: tile.reducedMotion } }
         }
         Item {
             id: frame
             property real radius: tile.selected ? 22 : tile.radius
-            Behavior on radius { NumberAnimation { duration: tile.popDuration; easing.type: Easing.OutCubic } }
+            Behavior on radius { WRMove { reduceMotion: tile.reducedMotion } }
             anchors.fill: parent
             scale: tile.selected ? 0.88 : 1
-            Behavior on scale { NumberAnimation { duration: tile.popDuration; easing.type: Easing.OutCubic } }
+            Behavior on scale { WRMove { reduceMotion: tile.reducedMotion } }
             layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && image.status === Image.Ready
             layer.smooth: true
             layer.effect: MultiEffect { maskEnabled: true; maskSource: roundedMask }
@@ -44,7 +44,7 @@ AbstractButton {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true; smooth: true; autoTransform: true
                 opacity: tile.down ? 0.75 : 1
-                Behavior on opacity { NumberAnimation { duration: 100 } }
+                Behavior on opacity { WRFade { quick: true } }
             }
         }
         Rectangle {
@@ -53,8 +53,8 @@ AbstractButton {
             border.color: "white"; border.width: 2
             opacity: tile.selecting ? 1 : 0
             scale: tile.selecting ? 1 : 0.4
-            Behavior on opacity { NumberAnimation { duration: tile.popDuration } }
-            Behavior on scale { NumberAnimation { duration: tile.popDuration; easing.type: Easing.OutBack } }
+            Behavior on opacity { WRFade { reduceMotion: tile.reducedMotion } }
+            Behavior on scale { WRMove { popping: true; reduceMotion: tile.reducedMotion } }
             GalleryGlyph { anchors.centerIn: parent; width: 32; height: 32; kind: "check"; color: "#12181b"; visible: tile.selected }
         }
     }

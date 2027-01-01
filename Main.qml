@@ -456,7 +456,7 @@ WRApplicationWindow {
                                 x: 30; y: 18; width: stack.width - 60; height: width
                                 z: -depth
                                 rotation: [0, -7, 6][depth] * (stack.down ? 1.5 : 1)
-                                Behavior on rotation { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                Behavior on rotation { WRMove {} }
                                 photoSource: (stack.modelData.covers || [stack.modelData.cover])[depth]
                                 radius: 20; enabled: false
                             }
@@ -518,12 +518,12 @@ WRApplicationWindow {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 40
                 visible: opacity > 0
                 opacity: !root.selecting && !root.albumFilter.length && !root.searching ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: root.captureMode ? 0 : 220 } }
+                Behavior on opacity { WRFade { reduceMotion: root.captureMode } }
                 readonly property int choice: root.currentPage === "albums" ? 3 : root.level
                 Rectangle {
                     x: 10 + levels.choice * ((levels.width - 20) / 4); y: 10
                     width: (levels.width - 20) / 4; height: 76; radius: 38; color: "#33ffffff"
-                    Behavior on x { NumberAnimation { duration: root.captureMode || root.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic } }
+                    Behavior on x { WRMove { reduceMotion: root.captureMode || root.reducedMotion } }
                 }
                 Row {
                     x: 10; y: 10
@@ -556,7 +556,7 @@ WRApplicationWindow {
                 x: 60; width: parent.width - 120; height: 116; radius: 58; color: "#70a0a8ac"
                 y: root.selecting ? parent.height - height - 40 : parent.height + 20
                 visible: y < parent.height
-                Behavior on y { NumberAnimation { duration: root.captureMode || root.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic } }
+                Behavior on y { WRMove { reduceMotion: root.captureMode || root.reducedMotion } }
                 Row {
                     anchors.centerIn: parent; spacing: 20
                     visible: root.choosingFor.length > 0
@@ -638,8 +638,8 @@ WRApplicationWindow {
             readonly property bool shown: root.toastText.length > 0
             opacity: shown ? 1 : 0
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: root.captureMode ? 0 : 220 } }
-            Behavior on y { NumberAnimation { duration: root.captureMode || root.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic } }
+            Behavior on opacity { WRFade { reduceMotion: root.captureMode } }
+            Behavior on y { WRMove { reduceMotion: root.captureMode || root.reducedMotion } }
             Text {
                 x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - (undo.visible ? 190 : 80); elide: Text.ElideRight
                 text: root.toastText; color: "white"; font.family: Fonts.family; font.pixelSize: 30; font.weight: Font.Light
@@ -695,8 +695,8 @@ WRApplicationWindow {
                     }
                 }
             }
-            enter: Transition { NumberAnimation { property: "scale"; from: 0.02; to: root.uiScale; duration: 180; easing.type: Easing.OutCubic } }
-            exit: Transition { NumberAnimation { property: "scale"; to: 0.02; duration: 140; easing.type: Easing.InCubic } }
+            enter: Transition { WRMove { property: "scale"; from: 0.02; to: root.uiScale } }
+            exit: Transition { WRMove { property: "scale"; to: 0.02; quick: true; leaving: true } }
         }
     }
     FileDialog { id: imageDialog; title: qsTr("Open image"); onAccepted: { const index = root.library.openImage(selectedFile); if (index >= 0) root.openPhoto(index) } }

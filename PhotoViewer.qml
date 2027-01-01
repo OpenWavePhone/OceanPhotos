@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import OpenWave.Controls 1.0
 import OpenWave.Fonts 1.0
+import OpenWave.Theme 1.0
 
 Item {
     id: viewer
@@ -21,9 +22,9 @@ Item {
     readonly property var photo: photos[current] || ({})
     readonly property int position: Math.max(0, order.indexOf(current))
     readonly property bool settled: open && !hero.visible
-    readonly property int openDuration: captureMode || reducedMotion ? 0 : 280
-    readonly property int closeDuration: captureMode || reducedMotion ? 0 : 220
-    readonly property int sheetDuration: captureMode || reducedMotion ? 0 : (infoOpen || albumPicking ? 220 : 160)
+    readonly property int openDuration: still ? 0 : WRMotion.base
+    readonly property int closeDuration: still ? 0 : WRMotion.leave
+    readonly property bool still: captureMode || reducedMotion
     signal closeRequested()
     signal currentRequested(int index)
     signal zoomRequested(real value)
@@ -52,7 +53,7 @@ Item {
         hero.source = photo.url || ""
         place(Qt.rect(from.x, from.y, from.w, from.h), 12)
         hero.visible = true
-        hero.duration = openDuration; hero.easing = Easing.OutCubic
+        hero.leaving = false
         const target = fitted(photo)
         hero.x = target.x; hero.y = target.y; hero.width = target.width; hero.height = target.height; hero.radius = 0
         arrive.restart()
@@ -64,7 +65,7 @@ Item {
         hero.source = photo.url || ""
         place(fitted(photo), 0)
         hero.visible = true
-        hero.duration = closeDuration; hero.easing = Easing.InCubic
+        hero.leaving = true
         hero.x = to.x; hero.y = to.y; hero.width = to.w; hero.height = to.h; hero.radius = 12
         closer.restart()
     }
@@ -79,7 +80,7 @@ Item {
         opacity: viewer.open ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
-            NumberAnimation { id: fade; duration: viewer.open ? viewer.openDuration : viewer.closeDuration; easing.type: viewer.open ? Easing.OutCubic : Easing.InCubic }
+            WRMove { id: fade; leaving: !viewer.open; reduceMotion: viewer.still }
         }
         MouseArea { anchors.fill: parent; enabled: viewer.open }
     }
@@ -93,10 +94,10 @@ Item {
         width: viewer.infoOpen ? viewer.width * 0.66 : viewer.width
         height: viewer.infoOpen ? 440 : baseHeight
         visible: viewer.settled
-        Behavior on x { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } }
-        Behavior on y { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } }
-        Behavior on width { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } }
-        Behavior on height { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } }
+        Behavior on x { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } }
+        Behavior on y { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } }
+        Behavior on width { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } }
+        Behavior on height { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } }
         PhotoPager {
             id: pager
             objectName: "galleryPhotoPager"
@@ -125,17 +126,16 @@ Item {
     Image {
         id: hero
         property bool animate: true
-        property int duration: 280
-        property int easing: Easing.OutCubic
+        property bool leaving: false
         property real radius: 0
         visible: false
         fillMode: Image.PreserveAspectCrop
         sourceSize: Qt.size(1600, 1600)
         autoTransform: true; asynchronous: false; cache: true
-        Behavior on x { enabled: hero.animate; NumberAnimation { duration: hero.duration; easing.type: hero.easing } }
-        Behavior on y { enabled: hero.animate; NumberAnimation { duration: hero.duration; easing.type: hero.easing } }
-        Behavior on width { enabled: hero.animate; NumberAnimation { duration: hero.duration; easing.type: hero.easing } }
-        Behavior on height { enabled: hero.animate; NumberAnimation { duration: hero.duration; easing.type: hero.easing } }
+        Behavior on x { enabled: hero.animate; WRMove { leaving: hero.leaving; reduceMotion: viewer.still } }
+        Behavior on y { enabled: hero.animate; WRMove { leaving: hero.leaving; reduceMotion: viewer.still } }
+        Behavior on width { enabled: hero.animate; WRMove { leaving: hero.leaving; reduceMotion: viewer.still } }
+        Behavior on height { enabled: hero.animate; WRMove { leaving: hero.leaving; reduceMotion: viewer.still } }
     }
 
     Item {
@@ -145,8 +145,8 @@ Item {
         y: viewer.chrome ? 0 : -18
         enabled: viewer.open && viewer.chrome
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: viewer.captureMode ? 0 : 220; easing.type: Easing.InOutQuad } }
-        Behavior on y { NumberAnimation { duration: viewer.captureMode ? 0 : 220; easing.type: Easing.OutCubic } }
+        Behavior on opacity { WRFade { reduceMotion: viewer.captureMode } }
+        Behavior on y { WRMove { reduceMotion: viewer.captureMode } }
         GlyphButton { x: 16; y: 14; kind: "back"; Accessible.name: qsTr("Back to photos"); onClicked: viewer.closeRequested() }
         CrossfadeTitle {
             objectName: "galleryPhotoTitle"
@@ -170,8 +170,8 @@ Item {
         opacity: viewer.open && viewer.chrome && !viewer.infoOpen && !viewer.albumPicking ? 1 : 0
         enabled: opacity === 1
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: viewer.captureMode ? 0 : 220; easing.type: Easing.InOutQuad } }
-        Behavior on y { NumberAnimation { duration: viewer.captureMode ? 0 : 220; easing.type: Easing.OutCubic } }
+        Behavior on opacity { WRFade { reduceMotion: viewer.captureMode } }
+        Behavior on y { WRMove { reduceMotion: viewer.captureMode } }
         ListView {
             id: strip
             width: parent.width; height: 92
@@ -191,8 +191,8 @@ Item {
                 width: current ? 100 : 54; height: 86
                 opacity: current ? 1 : 0.65
                 Accessible.name: (viewer.photos[modelData] || ({})).title || ""
-                Behavior on width { NumberAnimation { duration: viewer.openDuration; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: viewer.openDuration } }
+                Behavior on width { WRMove { reduceMotion: viewer.still } }
+                Behavior on opacity { WRFade { reduceMotion: viewer.still } }
                 onClicked: viewer.currentRequested(modelData)
                 contentItem: Image {
                     source: viewer.open ? (viewer.photos[modelData] || ({})).url || "" : ""
@@ -212,7 +212,7 @@ Item {
                 GlyphButton {
                     kind: "heart"; glyphColor: viewer.photo.favorite ? "#ff9dbb" : "white"
                     scale: viewer.photo.favorite ? 1.18 : 1
-                    Behavior on scale { NumberAnimation { duration: viewer.captureMode ? 0 : 220; easing.type: Easing.OutBack } }
+                    Behavior on scale { WRMove { popping: true; reduceMotion: viewer.captureMode } }
                     Accessible.name: viewer.photo.favorite ? qsTr("Remove from favourites") : qsTr("Favourite photo")
                     onClicked: viewer.favoriteRequested()
                 }
@@ -230,10 +230,10 @@ Item {
         height: details.implicitHeight + 56
         radius: 46; color: "#57969fa6"
         transform: Scale { origin.x: sheet.width / 2; origin.y: sheet.height / 2; yScale: viewer.infoOpen || viewer.reducedMotion ? 1 : 0.02
-            Behavior on yScale { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } } }
+            Behavior on yScale { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } } }
         opacity: viewer.infoOpen ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: viewer.sheetDuration; easing.type: viewer.infoOpen ? Easing.OutCubic : Easing.InCubic } }
+        Behavior on opacity { WRMove { leaving: !viewer.infoOpen && !viewer.albumPicking; reduceMotion: viewer.still } }
         MouseArea { anchors.fill: parent }
         Column {
             id: details

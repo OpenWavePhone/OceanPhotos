@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: picker
@@ -218,12 +219,7 @@ Item {
         if (previewed && backend && !backend.busy) chosen([previewed.key])
     }
 
-    NumberAnimation {
-        id: slide
-        target: picker; property: "previewProgress"
-        duration: 260; easing.type: Easing.OutCubic
-        onFinished: if (to === 0) picker.previewed = null
-    }
+    WRMove { id: slide; target: picker; property: "previewProgress"; onFinished: if (to === 0) picker.previewed = null }
     Timer { id: deal; interval: 30; onTriggered: picker.albumDealt = true }
 
     Item {
@@ -336,7 +332,7 @@ Item {
                             x: 30; y: 18; width: stack.width - 60; height: width
                             z: -depth
                             rotation: [0, -7, 6][depth] * (stack.down ? 1.5 : 1)
-                            Behavior on rotation { NumberAnimation { duration: picker.reducedMotion ? 0 : 160; easing.type: Easing.OutCubic } }
+                            Behavior on rotation { WRMove { reduceMotion: picker.reducedMotion } }
                             photoSource: stack.modelData.covers[depth]
                             radius: 20; enabled: false
                         }
@@ -378,7 +374,7 @@ Item {
             Rectangle {
                 x: 10 + levels.choice * ((levels.width - 20) / 4); y: 10
                 width: (levels.width - 20) / 4; height: 76; radius: 38; color: "#33ffffff"
-                Behavior on x { NumberAnimation { duration: picker.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic } }
+                Behavior on x { WRMove { reduceMotion: picker.reducedMotion } }
             }
             Row {
                 x: 10; y: 10

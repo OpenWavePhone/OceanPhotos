@@ -1,4 +1,5 @@
 import QtQuick
+import OpenWave.Controls 1.0
 
 Item {
     id: root
@@ -41,11 +42,10 @@ Item {
     onPhotoChanged: reset()
     onActiveChanged: if (!active) reset()
     onZoomChanged: if (zoom > 1) { settle.stop(); pendingDirection = 0; offset = 0 }
-    NumberAnimation {
+    WRMove {
         id: settle
         target: root; property: "offset"
-        duration: root.captureMode || root.reducedMotion ? 0 : 220
-        easing.type: Easing.OutCubic
+        reduceMotion: root.captureMode || root.reducedMotion
         onFinished: {
             const direction = root.pendingDirection
             root.pendingDirection = 0; root.offset = 0

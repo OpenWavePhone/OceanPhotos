@@ -11,7 +11,6 @@ Item {
     readonly property bool shown: mode.length > 0
     readonly property bool asksName: shownMode !== "delete"
     property string shownMode: "new"
-    readonly property int duration: reducedMotion ? 0 : (shown ? 220 : 160)
     signal confirmed(string name)
     signal dismissed()
     signal edited()
@@ -42,8 +41,8 @@ Item {
         radius: 42; color: "#f0485257"
         opacity: prompt.shown ? 1 : 0
         transform: Scale { origin.x: panel.width / 2; origin.y: panel.height / 2; yScale: prompt.shown || prompt.reducedMotion ? 1 : 0.02
-            Behavior on yScale { NumberAnimation { duration: prompt.duration; easing.type: prompt.shown ? Easing.OutCubic : Easing.InCubic } } }
-        Behavior on opacity { NumberAnimation { duration: prompt.duration; easing.type: prompt.shown ? Easing.OutCubic : Easing.InCubic } }
+            Behavior on yScale { WRMove { leaving: !prompt.shown; reduceMotion: prompt.reducedMotion } } }
+        Behavior on opacity { WRMove { leaving: !prompt.shown; reduceMotion: prompt.reducedMotion } }
         MouseArea { anchors.fill: parent }
         Column {
             id: content

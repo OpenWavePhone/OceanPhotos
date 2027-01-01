@@ -8,7 +8,6 @@ Item {
     property bool shown: false
     property var names: []
     property bool reducedMotion: false
-    readonly property int duration: reducedMotion ? 0 : (shown ? 220 : 160)
     signal picked(string name)
     signal dismissed()
     visible: panel.opacity > 0
@@ -27,8 +26,8 @@ Item {
         radius: 42; color: "#80969fa6"
         opacity: picker.shown ? 1 : 0
         transform: Scale { origin.x: panel.width / 2; origin.y: panel.height / 2; yScale: picker.shown || picker.reducedMotion ? 1 : 0.02
-            Behavior on yScale { NumberAnimation { duration: picker.duration; easing.type: picker.shown ? Easing.OutCubic : Easing.InCubic } } }
-        Behavior on opacity { NumberAnimation { duration: picker.duration; easing.type: picker.shown ? Easing.OutCubic : Easing.InCubic } }
+            Behavior on yScale { WRMove { leaving: !picker.shown; reduceMotion: picker.reducedMotion } } }
+        Behavior on opacity { WRMove { leaving: !picker.shown; reduceMotion: picker.reducedMotion } }
         MouseArea { anchors.fill: parent }
         Column {
             id: content

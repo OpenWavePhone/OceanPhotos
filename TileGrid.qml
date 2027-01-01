@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Flickable {
     id: grid
@@ -16,7 +17,6 @@ Flickable {
     property var rects: []
     property var headers: []
     property bool animate: false
-    readonly property int moveDuration: reducedMotion ? 0 : 280
     signal tapped(string key)
     signal held(string key)
 
@@ -132,7 +132,7 @@ Flickable {
             color: "white"; font.family: Fonts.family; font.pixelSize: 36; font.weight: Font.Light
             opacity: 0
             Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: grid.reducedMotion ? 0 : 220; easing.type: Easing.InOutQuad } }
+            Behavior on opacity { WRFade { reduceMotion: grid.reducedMotion } }
         }
     }
 
@@ -169,13 +169,13 @@ Flickable {
             selected: !!grid.selected[key]
             onClicked: grid.tapped(key)
             onPressAndHold: grid.held(key)
-            Behavior on x { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } NumberAnimation { duration: grid.moveDuration; easing.type: Easing.OutCubic } } }
-            Behavior on y { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } NumberAnimation { duration: grid.moveDuration; easing.type: Easing.OutCubic } } }
-            Behavior on width { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } NumberAnimation { duration: grid.moveDuration; easing.type: Easing.OutCubic } } }
-            Behavior on height { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } NumberAnimation { duration: grid.moveDuration; easing.type: Easing.OutCubic } } }
-            Behavior on rotation { enabled: grid.animate; NumberAnimation { duration: grid.moveDuration; easing.type: Easing.OutCubic } }
-            Behavior on scale { NumberAnimation { duration: grid.reducedMotion ? 0 : 160; easing.type: Easing.InCubic } }
-            Behavior on opacity { NumberAnimation { duration: grid.reducedMotion ? 0 : 160 } }
+            Behavior on x { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } WRMove { reduceMotion: grid.reducedMotion } } }
+            Behavior on y { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } WRMove { reduceMotion: grid.reducedMotion } } }
+            Behavior on width { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } WRMove { reduceMotion: grid.reducedMotion } } }
+            Behavior on height { enabled: grid.animate; SequentialAnimation { PauseAnimation { duration: delegate.pause } WRMove { reduceMotion: grid.reducedMotion } } }
+            Behavior on rotation { enabled: grid.animate; WRMove { reduceMotion: grid.reducedMotion } }
+            Behavior on scale { WRMove { leaving: true; reduceMotion: grid.reducedMotion } }
+            Behavior on opacity { WRFade { reduceMotion: grid.reducedMotion } }
         }
     }
 }

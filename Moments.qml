@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: moments
@@ -16,7 +17,7 @@ Item {
     signal closeRequested()
     visible: opacity > 0
     opacity: open ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: moments.reducedMotion ? 0 : 220; easing.type: Easing.InOutQuad } }
+    Behavior on opacity { WRFade { reduceMotion: moments.reducedMotion } }
 
     function start(at) {
         position = Math.max(0, at)
@@ -85,8 +86,8 @@ Item {
         anchors.centerIn: parent; width: 150; height: 150; radius: 75; color: "#8028302f"
         opacity: moments.paused ? 1 : 0
         scale: moments.paused ? 1 : 0.6
-        Behavior on opacity { NumberAnimation { duration: 160 } }
-        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on opacity { WRFade {} }
+        Behavior on scale { WRMove {} }
         GalleryGlyph { anchors.centerIn: parent; width: 70; height: 70; kind: "pause" }
     }
     Row {
@@ -114,8 +115,8 @@ Item {
         PropertyAction { target: caption; property: "rise"; value: 18 }
         PauseAnimation { duration: 200 }
         ParallelAnimation {
-            NumberAnimation { target: caption; property: "opacity"; to: 1; duration: 220; easing.type: Easing.InOutQuad }
-            NumberAnimation { target: caption; property: "rise"; to: 0; duration: 280; easing.type: Easing.OutCubic }
+            WRFade { target: caption; property: "opacity"; to: 1 }
+            WRMove { target: caption; property: "rise"; to: 0 }
         }
     }
     Column {
