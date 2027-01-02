@@ -11,8 +11,8 @@ GVariant *appdCall(const char *method, GVariant *parameters, const GVariantType 
     GError *failure = nullptr;
     g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, &failure);
     g_autofree char *owner = bus ? openwave_service_owner(bus, "org.openwave.Applications", "/run/openwave/appd.pid", &failure) : nullptr;
-    GVariant *result = owner ? g_dbus_connection_call_sync(bus, owner, "/org/openwave/Applications", "org.openwave.Applications1",
-        method, arguments, reply, G_DBUS_CALL_FLAGS_NONE, 135000, nullptr, &failure) : nullptr;
+    GVariant *result = owner ? openwave_call(bus, owner, "/org/openwave/Applications", "org.openwave.Applications1",
+        method, arguments, reply, 135000, &failure) : nullptr;
     if (!result) {
         if (failure) g_dbus_error_strip_remote_error(failure);
         *error = failure ? QString::fromUtf8(failure->message) : QStringLiteral("The application service is unavailable.");
